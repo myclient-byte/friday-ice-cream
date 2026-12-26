@@ -20,6 +20,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url)
     if (url.pathname === '/api/menu') {
+      if (!env.MENU) return req.method === 'GET' ? new Response('{}', { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } }) : req.method === 'PUT' ? say(503, 'Menu storage is not configured yet') : say(405, 'Use GET or PUT')
       if (req.method === 'GET') return new Response(await env.MENU.get('menu') || '{}', { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
       if (req.method !== 'PUT') return say(405, 'Use GET or PUT')
       if (!env.OWNER_KEY) return say(500, 'Set OWNER_KEY first')
@@ -32,7 +33,7 @@ export default {
       await env.MENU.put('menu', JSON.stringify(d)); return say(200, 'Saved')
     }
     const res = await env.ASSETS.fetch(req)
-    if (!(res.headers.get('content-type') || '').includes('text/html')) return res
+    if (!env.MENU || !(res.headers.get('content-type') || '').includes('text/html')) return res
     // put the current menu straight into the page: no second request, no flash of an old menu
     const menu = (await env.MENU.get('menu', { cacheTtl: 60 }) || '{}').replace(/</g, '\\u003c')
     const out = new HTMLRewriter().on('head', { element(e) { e.append(`<script>window.FRIDAY_MENU=${menu}</script>`, { html: true }) } }).transform(res)
