@@ -33,7 +33,7 @@ export default function App() {
   const [now, setNow] = useState(shopTime), [lamp, setLamp] = useState(null), lit = lamp ?? now.open
   const [near, setNear] = useState(0), [cur, setCur] = useState(0), [past, setPastI] = useState(0), [tone, setTone] = useState('night')
   const [cup, setCup] = useState({ a: 7, b: 11, size: 1 }), [ready, setReady] = useState(false), [load, setLoad] = useState(0), [boot, setBoot] = useState(0)
-  const cv = useRef(), st = useRef(), nav = useRef(), siteRef = useRef(), demoRef = useRef(), pickRaf = useRef(0), live = useRef({}); live.current = { items, cur, past, cup }
+  const cv = useRef(), st = useRef(), nav = useRef(), pickRaf = useRef(0), live = useRef({}); live.current = { items, cur, past, cup }
 
   useEffect(() => {
     const f = () => {
@@ -44,14 +44,6 @@ export default function App() {
     const t = setInterval(f, 30000); document.addEventListener('visibilitychange', f)
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', f) }
   }, [])
-  useEffect(() => {
-    const el = demoRef.current, site = siteRef.current; if (!el || !site || owner) return
-    const set = () => { const h = Math.round(el.getBoundingClientRect().height); if (h > 0) site.style.setProperty('--demo', h + 'px') }
-    set()
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(set) : null; ro?.observe(el)
-    addEventListener('resize', set, { passive: true })
-    return () => { ro?.disconnect(); removeEventListener('resize', set) }
-  }, [owner])
   useEffect(() => { const f = () => { setOwner(location.hash === '#owner'); setSheet(false) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   // a link such as …/#visit opens at that section
   useEffect(() => { const id = location.hash.slice(1); if (LINKS.some(l => l[0] === id)) requestAnimationFrame(() => glide(topOf($(id)), true)) }, [])
@@ -141,11 +133,10 @@ export default function App() {
   const cls = 'site' + (lite ? ' lite' : '')
   if (owner) return <div className={cls}>{canvas}<Suspense fallback={null}><Owner items={items} save={save} reset={reset} close={closeOwner} stage={st} ready={ready} lite={lite} dragOn={dragOn} online={online} /></Suspense></div>
 
-  return <div ref={siteRef} className={cls}>
+  return <div className={cls}>
     {canvas}
     {!lite && !ready && <div className="loadbar" role="progressbar" aria-label="Loading the 3D shop" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(load * 100)}><i style={{ transform: `scaleX(${.06 + load * .94})` }} /></div>}
     <a className="skip" href="#menu" onClick={e => { e.preventDefault(); go('menu'); setTimeout(() => document.querySelector('#menu button')?.focus({ preventScroll: true }), 50) }}>Skip to the flavours</a>
-    <aside ref={demoRef} className="demo" aria-label="About this demo">Concept demo for Friday Ice Cream, designed by Mithil P. This is not the shop’s official website.</aside>
     <header className={'top ' + tone} style={/over-past/.test(tone) ? { background: PAST[past].bg } : undefined}>
       <a href="#street" className="word" onClick={e => { e.preventDefault(); glide(0) }} aria-label="Friday Ice Cream, back to the top"><Mark /></a>
       <nav aria-label="Page">{LINKS.map(([id, t]) => <a key={id} href={'#' + id} onClick={e => { e.preventDefault(); go(id) }}>{t}</a>)}</nav>
